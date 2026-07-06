@@ -35,7 +35,9 @@ async def crawl_target(
         return {"target_id": target.id, "status": "error", "error": "no account"}
 
     account_id, cookie = account
-    await RunRepository.mark(run_id, "running", account_id=account_id)
+    # account_id == -1 is the COOKIE_TEXT env-fallback sentinel (no DB row).
+    # crawl_runs.account_id has an FK -> accounts(id), so store NULL instead.
+    await RunRepository.mark(run_id, "running", account_id=account_id if account_id > 0 else None)
 
     ctx = ProviderContext(
         target=target,

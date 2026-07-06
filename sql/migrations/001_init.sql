@@ -3,7 +3,7 @@
 
 CREATE TABLE IF NOT EXISTS accounts (
     id              SERIAL PRIMARY KEY,
-    label           TEXT NOT NULL,
+    label           TEXT NOT NULL UNIQUE,
     cookie_text     TEXT NOT NULL,
     health_score    INTEGER NOT NULL DEFAULT 100,
     status          TEXT NOT NULL DEFAULT 'active',  -- active | resting | banned
