@@ -16,12 +16,20 @@ independent engines, each behind a circuit breaker:
 | Tier | Provider | Mechanism | Best at |
 |---|---|---|---|
 | P1 | **Crawl4AI** + GraphQL interception | real browser, captures `/api/graphql/` responses | richest fields |
-| P2 | **Scrapling** `StealthyFetcher` | alternative browser engine, anti-bot bypass | when P1 is blocked |
+| P2 | **Scrapling** `StealthyFetcher` *(opt-in, separate env)* | alternative browser engine, anti-bot bypass | when P1 is blocked |
 | P3 | **kevinzg/facebook-scraper** | mbasic HTML | when desktop UI changes; best at **comments** |
 
 A `ProviderRouter` tries P1 → P2 → P3, returns the first success, and a
 `CircuitBreaker` opens for any provider that fails repeatedly (auto-recovering).
 Comments that come back empty are back-filled by a `KevinzgCommentsEnricher`.
+
+> **P2 (Scrapling) is optional and excluded from the default image.** Scrapling
+> needs `lxml>=6.1.1` while crawl4ai needs `lxml~=5.3` — they cannot share one
+> environment (fundamental conflict across all current versions). The default
+> chain is **Crawl4AI → kevinzg**, two genuinely different engines (GraphQL
+> browser vs mbasic HTML). To add P2, install it in a separate venv/image — see
+> `requirements-scrapling.txt`. The provider code stays in place and is skipped
+> gracefully when Scrapling isn't importable.
 
 ## Architecture
 

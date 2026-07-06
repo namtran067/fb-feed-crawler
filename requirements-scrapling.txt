@@ -1,0 +1,19 @@
+# OPTIONAL provider P2 (Scrapling) — NOT installed by default.
+#
+# Scrapling requires lxml>=6.1.1, but crawl4ai (P1) requires lxml~=5.3.
+# These two CANNOT coexist in one Python environment. Therefore Scrapling
+# is provided as a separate, opt-in install.
+#
+# To enable P2 you must run it in its OWN environment (separate venv or a
+# second Docker image). The default worker image does NOT include it; the
+# ScraplingProvider.health_check() returns False and the router skips it
+# gracefully, so the fallback chain simply runs Crawl4AI -> kevinzg.
+#
+# If you want P2, build a dedicated image, e.g.:
+#   pip install scrapling[all]            # pulls lxml 6
+#   # do NOT also install crawl4ai here
+# and expose it to the main worker via a small HTTP/subprocess bridge.
+#
+# (The lxml conflict is fundamental across all current crawl4ai & scrapling
+# versions, so a single-env install is not solvable today.)
+Scrapling==0.4.10

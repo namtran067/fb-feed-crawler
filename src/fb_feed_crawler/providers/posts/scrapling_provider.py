@@ -2,7 +2,11 @@
 
 Uses StealthyFetcher to load the page, executes a scroll snippet, and harvests
 GraphQL responses from the network. Same shared graph parser as P1.
-Falls back gracefully if Scrapling is not installed.
+
+NOTE — Scrapling is OPT-OUT of the default environment. It requires lxml>=6.1.1
+which conflicts with crawl4ai's lxml~=5.3 (see requirements-scrapling.txt).
+When Scrapling is not installed, ``health_check`` returns False and the router
+skips this provider gracefully, so the chain runs Crawl4AI -> kevinzg.
 """
 from __future__ import annotations
 
