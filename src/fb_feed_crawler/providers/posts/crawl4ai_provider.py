@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 
+from ...config import settings
 from ...js_code import build_scroll_js
 from ...logging import log
 from ...models import CrawlResult
@@ -48,7 +49,7 @@ class Crawl4aiProvider(FacebookPostsProvider):
             light_mode=True,
         )
 
-        scroll_js = build_scroll_js(ctx.max_posts)
+        scroll_js = build_scroll_js(ctx.max_posts, settings.crawl_stuck_limit)
         run_config = CrawlerRunConfig(
             js_code=scroll_js,
             capture_network_requests=True,

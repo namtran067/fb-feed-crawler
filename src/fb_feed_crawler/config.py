@@ -27,6 +27,7 @@ class Settings:
     max_concurrent_targets: int = field(default_factory=lambda: _int("MAX_CONCURRENT_TARGETS", 3))
     default_max_posts: int = field(default_factory=lambda: _int("DEFAULT_MAX_POSTS", 50))
     default_max_comments: int = field(default_factory=lambda: _int("DEFAULT_MAX_COMMENTS", 100))
+    crawl_stuck_limit: int = field(default_factory=lambda: _int("CRAWL_STUCK_LIMIT", 15))
 
     cookie_text: str = field(default_factory=lambda: os.getenv("COOKIE_TEXT", ""))
     account_fail_threshold: int = field(default_factory=lambda: _int("ACCOUNT_FAIL_THRESHOLD", 10))

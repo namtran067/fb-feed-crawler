@@ -68,13 +68,16 @@ async def cmd_add_account(args: argparse.Namespace) -> int:
     return 0
 
 
-async def _crawl_one(target: TargetInfo) -> None:
+async def _crawl_one(target: TargetInfo, max_posts_override: int | None = None) -> None:
     from .providers import HealthRegistry, ProviderRouter
     from .providers.comments import KevinzgCommentsEnricher
     from .providers.posts import Crawl4aiProvider, ScraplingProvider, KevinzgProvider
     from .scheduler.worker import _build_router
     from .crawler import crawl_target
 
+    if max_posts_override:
+        # one-time deep backfill override — NOT persisted to the target row
+        target = target.model_copy(update={"max_posts": max_posts_override})
     health = HealthRegistry()
     await health.load()
     router = await _build_router(health)
@@ -90,7 +93,7 @@ async def cmd_run_now(args: argparse.Namespace) -> int:
             log.error("cli.target_not_found", id=args.target)
             await close_pool()
             return 1
-        await _crawl_one(t)
+        await _crawl_one(t, max_posts_override=getattr(args, "max_posts", None))
     else:
         from .scheduler.worker import _crawl_all_targets
 
@@ -120,10 +123,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     r = sub.add_parser("run-now", help="Run the crawl immediately")
     r.add_argument("--target", type=int, help="crawl a single target id")
+    r.add_argument("--max-posts", type=int, help="one-time override of target max_posts (deep backfill)")
     r.set_defaults(func=cmd_run_now)
 
     bf = sub.add_parser("backfill", help="Re-crawl a single target (alias)")
     bf.add_argument("--target", type=int, required=True)
+    bf.add_argument("--max-posts", type=int, help="one-time override of target max_posts (deep backfill)")
     bf.set_defaults(func=cmd_run_now)
 
     return p
